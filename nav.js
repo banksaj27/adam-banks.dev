@@ -32,11 +32,11 @@
     });
   }
 
-  // The sidebar never moves. Scrolling over it moves the right column instead, and the
-  // browser gets no vertical scroll to bounce. Sideways swipes still go back and forward.
-  sidebar.addEventListener("wheel", (event) => {
-    if (!mainScrolls() || event.ctrlKey || !event.cancelable) return;
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  // Only the right column ever moves. Any vertical scroll that starts outside it, even a slightly
+  // diagonal one, moves the column instead, so the browser has nothing to bounce on the left.
+  addEventListener("wheel", (event) => {
+    if (!mainScrolls() || event.ctrlKey || event.deltaY === 0 || main.contains(event.target)) return;
+    if (!event.cancelable) return;
     event.preventDefault();
     const unit = [1, 16, main.clientHeight][event.deltaMode];
     main.scrollBy({ top: event.deltaY * unit, behavior: "instant" });
