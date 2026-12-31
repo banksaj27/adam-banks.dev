@@ -171,8 +171,8 @@ section + section { margin-top: 80px; }
 .role { color: var(--muted); }
 .authors strong { color: var(--ink); font-weight: 500; }
 .summary { margin-top: 8px; text-wrap: pretty; }
-.summary a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #9a9ea5; }
-.summary a:hover { text-decoration-color: currentColor; }
+:is(.summary, .about) a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #9a9ea5; }
+:is(.summary, .about) a:hover { text-decoration-color: currentColor; }
 .nowrap { white-space: nowrap; }
 .links { display: flex; gap: 16px; margin-top: 8px; font-weight: 500; }
 
