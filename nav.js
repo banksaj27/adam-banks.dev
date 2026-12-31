@@ -32,13 +32,11 @@
     });
   }
 
-  // Scrolling over the sidebar moves the right column. Once that column is at its end,
-  // or when the sidebar itself has more to show, the browser scrolls and bounces the sidebar.
+  // The sidebar never moves. Scrolling over it moves the right column instead, and the
+  // browser gets no vertical scroll to bounce. Sideways swipes still go back and forward.
   sidebar.addEventListener("wheel", (event) => {
     if (!mainScrolls() || event.ctrlKey || !event.cancelable) return;
-    if (sidebar.scrollHeight - sidebar.clientHeight > 1) return;
-    const room = event.deltaY < 0 ? main.scrollTop : main.scrollHeight - main.clientHeight - main.scrollTop;
-    if (room < 1) return;
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     const unit = [1, 16, main.clientHeight][event.deltaMode];
     main.scrollBy({ top: event.deltaY * unit, behavior: "instant" });
