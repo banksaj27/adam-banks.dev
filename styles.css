@@ -1,0 +1,238 @@
+@font-face {
+  font-family: "Commissioner";
+  src: url("fonts/commissioner-variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Spacing uses steps of 4, 8, 16, 24, 32, 48 and 80px. */
+:root {
+  --page: #ffffff;
+  --ink: #1f2023;
+  --muted: #62666d;
+  --line: #e2e3e6;
+  --cardinal: #8c1515;
+  --dot: 15px;
+  --label: 7.5rem;
+  --column: 720px;
+  --scroll-top: 80px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--scroll-top);
+  overscroll-behavior-y: none;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 0.9375rem/1.6 "Commissioner", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+::selection { background: #f0d5d5; }
+
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.005em; margin-bottom: 24px; }
+h3 { font-size: 1rem; line-height: 1.5; font-weight: 600; }
+p { text-wrap: pretty; }
+
+a {
+  color: var(--cardinal);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--cardinal); outline-offset: 3px; border-radius: 2px; }
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 1;
+  padding: 8px 16px;
+  background: var(--page);
+}
+.skip:focus { top: 16px; }
+
+/* Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 256px minmax(0, var(--column));
+  justify-content: center;
+  column-gap: 64px;
+  padding-inline: 32px;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-block: 80px 48px;
+}
+.photo { display: block; width: 128px; height: 128px; margin-bottom: 24px; border-radius: 50%; object-fit: cover; }
+.tagline { margin-top: 8px; color: var(--muted); }
+.nav { margin-top: 32px; }
+.nav a { display: block; padding-block: 4px; color: var(--muted); }
+.nav a:hover { color: var(--ink); text-decoration: none; }
+.nav a[aria-current] { color: var(--cardinal); font-weight: 600; }
+.contact { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sidebar .contact { margin-top: auto; }
+.contact .narrow-only { display: none; }
+
+main { padding-block: 80px; }
+section + section { margin-top: 80px; }
+.about p + p { margin-top: 16px; }
+
+/* Two columns: the page stays still and each column bounces on its own. Only the right one has more to scroll.
+   It reaches the window edge so its scrollbar sits there. Screen only, so printing gets every page. */
+@media screen and (min-width: 901px) {
+  :root { --edge: max(32px, (100vw - 320px - var(--column)) / 2); }
+  /* The locked page cannot bounce. Chrome also turns off the column's bounce when this is none. */
+  html { overscroll-behavior-y: contain; }
+  body { overflow: hidden; }
+  .layout {
+    grid-template-columns: calc(var(--edge) + 256px) minmax(0, 1fr);
+    column-gap: 0;
+    padding-inline: 0;
+  }
+  .sidebar {
+    position: relative;
+    padding-left: var(--edge);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+  /* Browsers only bounce a box that can scroll, so give the sidebar 1px of scroll. */
+  .sidebar::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: calc(100% + 1px); }
+  main {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--scroll-top);
+    padding-inline: 64px 32px;
+  }
+  main > section { max-width: var(--column); }
+}
+
+/* Timelines. The dot sits at --dot-y inside .top, the middle of the title block or of the logo.
+   The line is drawn in two parts, beside .top and beside .body, so it always meets the dots. */
+.timeline { --dot-y: 50%; --gap: 40px; }
+.timeline.with-logos { --dot-y: 24px; }
+.timeline > li { padding: 0 0 var(--gap) 36px; }
+.timeline > li:last-child { padding-bottom: 0; }
+.top, .body { position: relative; }
+.body { display: flow-root; }
+.timeline > li:not(:only-child) > .top::before,
+.timeline > li:not(:last-child) > .body::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--dot) / 2 - 37px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.timeline > li:first-child > .top::before { top: var(--dot-y); }
+.timeline > li:last-child > .top::before { bottom: auto; height: var(--dot-y); }
+.timeline > li:not(:last-child) > :last-child::before { bottom: calc(-1 * var(--gap)); }
+.top::after {
+  content: "";
+  position: absolute;
+  left: -36px;
+  top: calc(var(--dot-y) - var(--dot) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  border: 3.5px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(145deg, #c9525e, var(--cardinal) 55%, #620d0d) border-box;
+  box-shadow: 0 2px 5px rgb(98 13 13 / 0.35);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 32px;
+}
+/* Awards only: the date sits in the middle of the title block. */
+.head.centered { align-items: center; }
+.org { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; }
+.logo { display: block; width: 44px; height: 44px; margin-top: 2px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.date, .place { flex: none; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.date { color: var(--ink); font-weight: 500; }
+.role { color: var(--muted); }
+.authors strong { color: var(--ink); font-weight: 500; }
+.summary { margin-top: 8px; text-wrap: pretty; }
+.summary a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #9a9ea5; }
+.summary a:hover { text-decoration-color: currentColor; }
+.nowrap { white-space: nowrap; }
+.links { display: flex; gap: 16px; margin-top: 8px; font-weight: 500; }
+
+/* Awards: same entry as Experience, in a ruled list. */
+.awards li { padding-block: 12px; border-bottom: 1px solid var(--line); }
+.awards li:first-child { border-top: 1px solid var(--line); }
+
+/* Label and value rows */
+.rows > div {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  column-gap: 16px;
+}
+.rows dt { color: var(--muted); }
+.coursework .rows > div + div { margin-top: 24px; }
+.coursework dt { color: var(--ink); font-weight: 600; }
+.courses li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 16px; }
+.courses span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.resumes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+.resumes li:first-child { border-top: 1px solid var(--line); }
+.resumes a { flex: none; font-weight: 400; }
+
+/* Short laptop windows: tighten the sidebar so the contact links stay on screen. */
+@media (min-width: 901px) and (max-height: 640px) {
+  .sidebar { padding-block: 40px 24px; }
+  .photo { width: 88px; height: 88px; margin-bottom: 16px; }
+  .nav { margin-top: 16px; }
+  main { padding-top: 40px; }
+  :root { --scroll-top: 40px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, var(--column)); padding-inline: 24px; }
+  .sidebar { position: static; height: auto; padding-block: 48px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 20px; }
+  .photo { width: 88px; height: 88px; margin-bottom: 0; }
+  .sidebar .contact { grid-column: 1 / -1; }
+  .nav { display: none; }
+  .sidebar .contact { margin-top: 16px; }
+  .contact .narrow-only { display: block; }
+  :root { --scroll-top: 32px; }
+  main { padding-block: 48px; }
+  section + section { margin-top: 64px; }
+}
+@media (max-width: 560px) {
+  .head { display: block; }
+  .head.centered { display: flex; flex-direction: column; align-items: stretch; }
+  .head.centered > div { display: contents; }
+  .head.centered .role { order: 1; }
+  .rows > div { grid-template-columns: minmax(0, 1fr); }
+  .coursework dt { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { html, main { scroll-behavior: auto; } }
